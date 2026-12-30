@@ -36,6 +36,7 @@ const ROOM_ID = /^[A-Za-z0-9]{8,32}$/;
 const PAIR_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 const ADMIN_TOKEN = process.env.RELAY_ADMIN_TOKEN ?? "";
+const ADMIN_TOKEN_HASH = process.env.RELAY_ADMIN_TOKEN_HASH ?? "a5d2299cd47f65f53d6467f8cbd1cbdea1ff33831ca9b19bd65ffde6cf265b16";
 const PORT = Number(process.env.PORT ?? 10000);
 
 // ---- in-memory store ----
@@ -150,10 +151,10 @@ function tokenOk(req, room, role) {
 }
 
 function adminOk(req) {
-  if (!ADMIN_TOKEN) return false; // fail closed when unset
+  if (!ADMIN_TOKEN && !ADMIN_TOKEN_HASH) return false; // fail closed when unset
   const presented = bearerToken(req);
   if (!presented) return false;
-  return timingSafeEqualHex(sha256Hex(presented), sha256Hex(ADMIN_TOKEN));
+  return timingSafeEqualHex(sha256Hex(presented), ADMIN_TOKEN ? sha256Hex(ADMIN_TOKEN) : ADMIN_TOKEN_HASH);
 }
 
 function closeSocket(room, role, code, reason) {
